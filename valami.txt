@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const QuizApp());
+}
+
+class QuizApp extends StatelessWidget {
+  const QuizApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(title: 'Kvíz App', home: const QuizPage());
+  }
+}
+
+class QuizPage extends StatefulWidget {
+  const QuizPage({super.key});
+
+  @override
+  State<QuizPage> createState() => _QuizPageState();
+}
+
+class _QuizPageState extends State<QuizPage> {
+  int questionIndex = 0;
+  int score = 0;
+
+  final List<Map<String, Object>> questions = [
+    {
+      'question': 'Mi Magyarország fővárosa?',
+      'answers': [
+        {'text': 'Budapest', 'correct': true},
+        {'text': 'Debrecen', 'correct': false},
+        {'text': 'Szeged', 'correct': false},
+      ],
+    },
+    {
+      'question': 'Melyik programozási nyelv a Flutter alapja?',
+      'answers': [
+        {'text': 'Java', 'correct': false},
+        {'text': 'Dart', 'correct': true},
+        {'text': 'Python', 'correct': false},
+      ],
+    },
+    {
+      'question': 'Hány kontinens van?',
+      'answers': [
+        {'text': '5', 'correct': false},
+        {'text': '6', 'correct': false},
+        {'text': '7', 'correct': true},
+      ],
+    },
+  ];
+
+  void answerQuestion(bool isCorrect) {
+    if (isCorrect) {
+      score++;
+    }
+
+    setState(() {
+      questionIndex++;
+    });
+  }
+
+  void restartQuiz() {
+    setState(() {
+      questionIndex = 0;
+      score = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    bool isFinished = questionIndex >= questions.length;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Kvíz App')),
+      body: Center(
+        child: isFinished
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Vége! Pontszám: $score / ${questions.length}',
+                    style: const TextStyle(fontSize: 24),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: restartQuiz,
+                    child: const Text('Újra'),
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    questions[questionIndex]['question'] as String,
+                    style: const TextStyle(fontSize: 22),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 20),
+                  ...(questions[questionIndex]['answers']
+                          as List<Map<String, Object>>)
+                      .map((answer) {
+                        return ElevatedButton(
+                          onPressed: () =>
+                              answerQuestion(answer['correct'] as bool),
+                          child: Text(answer['text'] as String),
+                        );
+                      }),
+                ],
+              ),
+      ),
+    );
+  }
+}
